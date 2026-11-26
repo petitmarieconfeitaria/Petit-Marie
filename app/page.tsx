@@ -184,7 +184,7 @@ const CARDAPIO_NATAL: CategoriaCardapio[] = [
     itens: [
       {
         id: '22',
-        nome: 'Salpicão Premium Petit Marie (1 kg)',
+        nome: 'Salpicão Premium Petit Marie (1,5 kg)',
         descricao:
           'Combinação de frango desfiado, ingredientes frescos e selecionados, cenoura, milho, ervilha e uva passa, envolvida em um creme especial, delicadamente temperado. Finalizado com batata palha.',
         preco: 109.9,
