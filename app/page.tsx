@@ -122,14 +122,14 @@ const CARDAPIO_NATAL: CategoriaCardapio[] = [
   {
     id: 'bolos',
     categoria: 'Bolos Festivos',
-    subtitulo: 'Peso aproximado de 3 kg • Serve muito bem a família',
+    subtitulo: 'Opções de 3 kg ou 1,5 kg • A opção de 1,5 kg custa metade do valor',
     icone: '🎂',
     itens: [
       {
         id: '14',
         nome: 'Espetáculo de Morango',
         descricao:
-          'Massa chiffon baunilha, ganache de chocolate branco, massa folhada crocante, morangos frescos picados e chantilly. (Aprox. 3 kg)',
+          'Massa chiffon baunilha, ganache de chocolate branco, massa folhada crocante, morangos frescos picados e chantilly.',
         preco: 360.0,
         destaque: true,
         tag: 'Mais Pedido',
@@ -139,28 +139,28 @@ const CARDAPIO_NATAL: CategoriaCardapio[] = [
         id: '15',
         nome: 'Tentação Cereja',
         descricao:
-          'Massa chiffon de chocolate, ganache de chocolate meio amargo, nhá benta de ninho, cerejas marrasquino incorporadas e uma combinação irresistível de sabores. (Aprox. 3 kg)',
+          'Massa chiffon de chocolate, ganache de chocolate meio amargo, nhá benta de ninho, cerejas marrasquino incorporadas e uma combinação irresistível de sabores.',
         preco: 360.0,
       },
       {
         id: '16',
         nome: 'Matilda',
         descricao:
-          'Massa de cacau 100%, com camadas generosas de ganache de chocolate, para os chocolovers. (Aprox. 3 kg)',
+          'Massa de cacau 100%, com camadas generosas de ganache de chocolate, para os chocolovers.',
         preco: 360.0,
       },
       {
         id: '17',
         nome: 'Matilda de Morango',
         descricao:
-          'Massa de cacau 100%, com camadas generosas de ganache de chocolate e morangos frescos, combinando o sabor marcante do chocolate com a delicadeza da fruta. (Aprox. 3 kg)',
+          'Massa de cacau 100%, com camadas generosas de ganache de chocolate e morangos frescos, combinando o sabor marcante do chocolate com a delicadeza da fruta.',
         preco: 360.0,
       },
       {
         id: '18',
         nome: 'Bolo Pudim com Doce de Leite',
         descricao:
-          'Massa chiffon baunilha, pudim cremoso e uma generosa camada de doce de leite, e chantilly, criando uma experiência única, indulgente e absolutamente deliciosa. (Aprox. 3 kg)',
+          'Massa chiffon baunilha, pudim cremoso e uma generosa camada de doce de leite, e chantilly, criando uma experiência única, indulgente e absolutamente deliciosa.',
         preco: 320.0,
       },
     ],
@@ -217,14 +217,9 @@ interface CartMap {
   };
 }
 
-// Calcula a data mínima (agora + 48 horas) no formato YYYY-MM-DD respeitando o fuso local
-function calcularDataMinima48h(): string {
-  const agora = new Date();
-  const limite = new Date(agora.getTime() + 48 * 60 * 60 * 1000);
-  const ano = limite.getFullYear();
-  const mes = String(limite.getMonth() + 1).padStart(2, '0');
-  const dia = String(limite.getDate()).padStart(2, '0');
-  return `${ano}-${mes}-${dia}`;
+// Data mínima fixa para encomendas de Natal: 12/12/2026
+function calcularDataMinimaEncomenda(): string {
+  return '2026-12-12';
 }
 
 export default function CardapioNatalPetitMarie() {
@@ -234,10 +229,11 @@ export default function CardapioNatalPetitMarie() {
   });
   const [etapa, setEtapa] = useState<'cardapio' | 'dados'>('cardapio');
   const [categoriaAtiva, setCategoriaAtiva] = useState<string>('chocotones');
+  const [tamanhosBolo, setTamanhosBolo] = useState<{ [produtoId: string]: '3kg' | '1,5kg' }>({});
   const [fotoAmpliada, setFotoAmpliada] = useState<{ url: string; nome: string } | null>(null);
 
-  // Regra de 48h de antecedência
-  const dataMinimaEntrega = useMemo(() => calcularDataMinima48h(), []);
+  // Encomendas disponíveis a partir de 12/12/2026
+  const dataMinimaEntrega = useMemo(() => calcularDataMinimaEncomenda(), []);
   const dataMinimaFormatada = useMemo(
     () => dataMinimaEntrega.split('-').reverse().join('/'),
     [dataMinimaEntrega]
@@ -246,7 +242,7 @@ export default function CardapioNatalPetitMarie() {
   // Dados do Cliente (somente retirada no local)
   const [nome, setNome] = useState('');
   const [telefone, setTelefone] = useState('');
-  const [dataRetirada, setDataRetirada] = useState(() => calcularDataMinima48h());
+  const [dataRetirada, setDataRetirada] = useState(() => calcularDataMinimaEncomenda());
   const [formaPagamento, setFormaPagamento] = useState<'Pix' | 'Cartão' | 'Dinheiro'>('Pix');
   const [observacoes, setObservacoes] = useState('');
 
@@ -288,7 +284,7 @@ export default function CardapioNatalPetitMarie() {
   const handleAlterarData = (novaData: string) => {
     if (novaData && novaData < dataMinimaEntrega) {
       alert(
-        `Nossas encomendas exigem no mínimo 48h de antecedência. A primeira data disponível para retirada é ${dataMinimaFormatada}.`
+        `As encomendas de Natal estão disponíveis a partir de 12/12/2026. A primeira data disponível para retirada é ${dataMinimaFormatada}.`
       );
       setDataRetirada(dataMinimaEntrega);
       return;
@@ -325,11 +321,11 @@ export default function CardapioNatalPetitMarie() {
       return;
     }
 
-    const minAtual = calcularDataMinima48h();
+    const minAtual = calcularDataMinimaEncomenda();
     if (dataRetirada < minAtual) {
       const minFormatada = minAtual.split('-').reverse().join('/');
       alert(
-        `Nossas encomendas exigem no mínimo 48h de antecedência. Selecione uma data a partir de ${minFormatada}.`
+        `As encomendas de Natal estão disponíveis a partir de 12/12/2026. Selecione uma data a partir de ${minFormatada}.`
       );
       setDataRetirada(minAtual);
       return;
@@ -373,7 +369,7 @@ export default function CardapioNatalPetitMarie() {
       {/* Faixa Festiva Superior */}
       <div className="bg-gradient-to-r from-[#4A0D09] via-[#7A1812] to-[#4A0D09] text-[#F9E79F] text-center py-2.5 px-4 text-xs font-medium tracking-wider flex items-center justify-center gap-2 shadow-md border-b border-[#EBC351]/50">
         <Sparkles className="w-3.5 h-3.5 text-[#EBC351] shrink-0" />
-        <span>ENCOMENDAS DE NATAL PETIT MARIE • SOMENTE RETIRADA • 48H DE ANTECEDÊNCIA</span>
+        <span>ENCOMENDAS DE NATAL PETIT MARIE • SOMENTE RETIRADA • A PARTIR DE 12/12</span>
         <Sparkles className="w-3.5 h-3.5 text-[#EBC351] shrink-0" />
       </div>
 
@@ -551,17 +547,36 @@ export default function CardapioNatalPetitMarie() {
                 {/* Lista de Itens da Categoria */}
                 <div className="divide-y divide-[#EBC351]/35">
                   {cat.itens.map((prod) => {
-                    const saborAtual = getSaborAtual(prod);
-                    const keyAtual = getCartKey(prod.id, saborAtual);
+                    const tamanhoBolo =
+                      cat.id === 'bolos' ? tamanhosBolo[prod.id] || '3kg' : undefined;
+                    const produtoCarrinho: ProdutoItem =
+                      cat.id === 'bolos'
+                        ? {
+                            ...prod,
+                            id: `${prod.id}__${tamanhoBolo}`,
+                            nome: `${prod.nome} (${tamanhoBolo === '3kg' ? '3 kg' : '1,5 kg'})`,
+                            preco:
+                              tamanhoBolo === '3kg'
+                                ? prod.preco
+                                : Number((prod.preco / 2).toFixed(2)),
+                          }
+                        : prod;
+
+                    const saborAtual = getSaborAtual(produtoCarrinho);
+                    const keyAtual = getCartKey(produtoCarrinho.id, saborAtual);
                     const qtdSaborAtual = carrinho[keyAtual]?.quantidade || 0;
 
-                    // Soma total de todos os sabores deste produto já no carrinho
-                    const totalProdutoNoCarrinho = prod.sabores
-                      ? prod.sabores.reduce(
-                          (sum, sab) => sum + (carrinho[getCartKey(prod.id, sab)]?.quantidade || 0),
-                          0
-                        )
-                      : qtdSaborAtual;
+                    // Soma total de todos os sabores ou tamanhos deste produto já no carrinho
+                    const totalProdutoNoCarrinho =
+                      cat.id === 'bolos'
+                        ? (carrinho[`${prod.id}__3kg`]?.quantidade || 0) +
+                          (carrinho[`${prod.id}__1,5kg`]?.quantidade || 0)
+                        : prod.sabores
+                        ? prod.sabores.reduce(
+                            (sum, sab) => sum + (carrinho[getCartKey(prod.id, sab)]?.quantidade || 0),
+                            0
+                          )
+                        : qtdSaborAtual;
 
                     return (
                       <div
@@ -613,8 +628,35 @@ export default function CardapioNatalPetitMarie() {
                                 </p>
                               )}
 
+                              {cat.id === 'bolos' && (
+                                <div className="mt-3 max-w-sm">
+                                  <label
+                                    htmlFor={`tamanho-${prod.id}`}
+                                    className="block text-xs font-bold text-[#7A1812] mb-1"
+                                  >
+                                    Escolha o tamanho:
+                                  </label>
+                                  <select
+                                    id={`tamanho-${prod.id}`}
+                                    value={tamanhoBolo}
+                                    onChange={(e) =>
+                                      setTamanhosBolo((anterior) => ({
+                                        ...anterior,
+                                        [prod.id]: e.target.value as '3kg' | '1,5kg',
+                                      }))
+                                    }
+                                    className="w-full sm:w-auto min-w-[230px] text-sm p-2 rounded-xl border border-[#D4AF37] bg-white text-[#4A120E] focus:outline-none focus:border-[#7A1812]"
+                                  >
+                                    <option value="3kg">3 kg — {formatarMoeda(prod.preco)}</option>
+                                    <option value="1,5kg">
+                                      1,5 kg — {formatarMoeda(prod.preco / 2)}
+                                    </option>
+                                  </select>
+                                </div>
+                              )}
+
                               <p className="text-sm sm:text-base font-extrabold text-[#7A1812] mt-1.5">
-                                {formatarMoeda(prod.preco)}
+                                {formatarMoeda(produtoCarrinho.preco)}
                               </p>
                             </div>
                           </div>
@@ -625,7 +667,7 @@ export default function CardapioNatalPetitMarie() {
                               <div className="flex items-center space-x-1.5 bg-white p-1 rounded-xl border-2 border-[#7A1812] shadow-xs">
                                 <button
                                   type="button"
-                                  onClick={() => alterarQuantidade(prod, -1, saborAtual)}
+                                  onClick={() => alterarQuantidade(produtoCarrinho, -1, saborAtual)}
                                   aria-label="Remover um"
                                   className="w-8 h-8 flex items-center justify-center bg-[#FAF5F0] text-[#7A1812] rounded-lg active:scale-95 hover:bg-gray-100"
                                 >
@@ -636,7 +678,7 @@ export default function CardapioNatalPetitMarie() {
                                 </span>
                                 <button
                                   type="button"
-                                  onClick={() => alterarQuantidade(prod, 1, saborAtual)}
+                                  onClick={() => alterarQuantidade(produtoCarrinho, 1, saborAtual)}
                                   aria-label="Adicionar mais um"
                                   className="w-8 h-8 flex items-center justify-center bg-[#7A1812] text-white rounded-lg active:scale-95 hover:bg-[#5C110D]"
                                 >
@@ -646,7 +688,7 @@ export default function CardapioNatalPetitMarie() {
                             ) : (
                               <button
                                 type="button"
-                                onClick={() => alterarQuantidade(prod, 1, saborAtual)}
+                                onClick={() => alterarQuantidade(produtoCarrinho, 1, saborAtual)}
                                 className="px-3.5 py-2 flex items-center gap-1 bg-[#FAF5F0] hover:bg-[#7A1812] text-[#7A1812] hover:text-[#F9E79F] border border-[#7A1812]/30 text-xs font-bold rounded-xl transition-colors active:scale-95"
                               >
                                 <Plus className="w-3.5 h-3.5" /> Adicionar
@@ -835,7 +877,7 @@ export default function CardapioNatalPetitMarie() {
                       onChange={(e) => handleAlterarData(e.target.value)}
                     />
                     <p className="text-[11px] text-[#7A1812]/80 mt-1">
-                      Prazo mínimo de 48h (a partir de <strong>{dataMinimaFormatada}</strong>).
+                      Encomendas a partir de <strong>{dataMinimaFormatada}</strong>.
                     </p>
                   </div>
 
@@ -930,7 +972,7 @@ export default function CardapioNatalPetitMarie() {
         <p className="font-serif font-bold text-sm text-[#7A1812]">
           Petit Marie • Seu doce é uma ordem
         </p>
-        <p>Somente retirada no local • Encomendas com 48h de antecedência • Natal 2026</p>
+        <p>Somente retirada no local • Encomendas a partir de 12/12 • Natal 2026</p>
       </footer>
 
       {/* Barra Fixa Inferior de Resumo do Pedido */}
